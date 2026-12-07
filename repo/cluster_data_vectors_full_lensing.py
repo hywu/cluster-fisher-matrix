@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 import numpy as np
-import matplotlib.pyplot as plt
+#import matplotlib.pyplot as plt
 
 from colossus.cosmology import cosmology
 from colossus.lss import mass_function
@@ -231,7 +231,7 @@ if __name__ == "__main__":
     DS2 = c0.DS_given_counts_list(Nc_list)
     print('Strategy2 mean lensing', DS2)
 
-    plt.loglog(c0.rp, DS1.flatten()[:11])
-    plt.loglog(c0.rp, DS2.flatten()[:11])
-    plt.savefig('test.png')
+    # plt.loglog(c0.rp, DS1.flatten()[:11])
+    # plt.loglog(c0.rp, DS2.flatten()[:11])
+    # plt.savefig('test.png')
     
