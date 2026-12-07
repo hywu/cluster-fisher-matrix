@@ -7,7 +7,8 @@ from cluster_data_vectors_full_lensing import ClusterDataVectorsFullLensing
 #cov_name = '5k30_z0.3'
 #area = 5000
 
-def fisher_counts(lambda_bin_edges, n_knots, area, n_src):#, scatter_prior=100, lnMbias_prior=100):
+def fisher_spline(lambda_bin_edges, n_knots, area, n_src):#, scatter_prior=100, lnMbias_prior=100):
+    n_bins = len(lambda_bin_edges) - 1
     lnsigma8_fid = np.log(0.812)
     lnOmegaM_fid = np.log(0.316)
     scatter_knots_fid = np.zeros(n_knots)
@@ -36,7 +37,7 @@ def fisher_counts(lambda_bin_edges, n_knots, area, n_src):#, scatter_prior=100, 
             n_src=n_src,                             # arcmin^-2
             sigma_gamma=0.26,                       # per-component RMS
             rp_edges=np.geomspace(0.03, 30, 16)[-12:],  # comoving Mpc/h # TODO
-            Omega_m=0.3, # TODO
+            Omega_m=0.316,
             h=0.7, #TODO
             zlens=0.3,
             zsource=1.0,
@@ -45,7 +46,7 @@ def fisher_counts(lambda_bin_edges, n_knots, area, n_src):#, scatter_prior=100, 
         var_lensing.extend(result["var_DeltaSigma"])
 
     cov_lensing = np.diag(var_lensing)
-    print('np.shape(cov_lensing)', np.shape(cov_lensing))
+    #print('np.shape(cov_lensing)', np.shape(cov_lensing))
     cov_lensing_inv = np.linalg.inv(cov_lensing)    
     #cov_counts = np.loadtxt(f'cov/cov_counts_{cov_name}.dat')
     #cov_lensing = np.loadtxt(f'cov/cov_lensing_{cov_name}.dat')
@@ -110,8 +111,8 @@ def fisher_counts(lambda_bin_edges, n_knots, area, n_src):#, scatter_prior=100, 
                 dL2_dpj = dL2_dpj / (2 * delta_para)
                 
             fisher_matrix_1_counts[ipara, jpara] = dNdpi.T @ cov_counts @ dNdpj   
-            print('len(dL1_dpj)', len(dL1_dpj))
-            print('len(cov_lensing_inv)', len(cov_lensing_inv))
+            #print('len(dL1_dpj)', len(dL1_dpj))
+            #print('len(cov_lensing_inv)', len(cov_lensing_inv))
             
             fisher_matrix_1_lensing[ipara, jpara] = dL1_dpi.T @ cov_lensing_inv @ dL1_dpj
 
@@ -122,9 +123,9 @@ def fisher_counts(lambda_bin_edges, n_knots, area, n_src):#, scatter_prior=100, 
                 fisher_matrix_1_lensing[jpara, ipara] = fisher_matrix_1_lensing[ipara, jpara] * 1.
                 fisher_matrix_2[jpara, ipara] = fisher_matrix_2[ipara, jpara] * 1.
 
-    #np.savez(f"fisher/fisher_counts_{n_knots}knots.npz", fisher_matrix_1_counts=fisher_matrix_1_counts)
+    #np.savez(f"fisher/fisher_spline_{n_knots}knots.npz", fisher_matrix_1_counts=fisher_matrix_1_counts)
    
-    np.savez(f"fisher/fisher_{n_knots}knots_{area}_{n_src}.npz", fisher_matrix_1_counts=fisher_matrix_1_counts, fisher_matrix_1_lensing=fisher_matrix_1_lensing, fisher_matrix_2=fisher_matrix_2)
+    np.savez(f"data/fisher_{n_bins}bins_{n_knots}knots_{area}_{n_src}.npz", fisher_matrix_1_counts=fisher_matrix_1_counts, fisher_matrix_1_lensing=fisher_matrix_1_lensing, fisher_matrix_2=fisher_matrix_2)
 
     #fisher_matrix_1[0,0]/fisher_matrix_2[0,0] # 
     # print('fisher 1', fisher_matrix_1)#, cov_1)
@@ -140,16 +141,12 @@ def fisher_counts(lambda_bin_edges, n_knots, area, n_src):#, scatter_prior=100, 
 
 if __name__ == "__main__":
     #lambda_bin_edges = [5e13, 1e14, 2e14, 4e14, 8e14, 5e15]
-    lambda_bin_edges = np.geomspace(20, 200, 4)
+    lambda_bin_edges = np.geomspace(20, 200, 5+1)
 
-
-    #fisher_counts(lambda_bin_edges, n_knots=3, area=5000, n_src=10)
-    fisher_counts(lambda_bin_edges, n_knots=3, area=5000, n_src=10)
-    fisher_counts(lambda_bin_edges, n_knots=4, area=5000, n_src=10)
-    fisher_counts(lambda_bin_edges, n_knots=5, area=5000, n_src=10)
-
-    #plt.savefig('test.png')
-    # print('Ratio 2', fisher_FoM_ratio(10, 0.05, lambda_bin_edges, scatter_prior=1e-6, lnMbias_prior=1e-6))
-    # print('Ratio 3', fisher_FoM_ratio(10, 0.01, lambda_bin_edges))
-    # print('Ratio 4', fisher_FoM_ratio(100, 0.005, lambda_bin_edges))
-
+    import sys
+    area = int(sys.argv[1]) # 5000
+    n_src = int(sys.argv[1]) # 10
+    fisher_spline(lambda_bin_edges, n_knots=2, area=5000, n_src=10)
+    fisher_spline(lambda_bin_edges, n_knots=3, area=area, n_src=n_src)
+    fisher_spline(lambda_bin_edges, n_knots=4, area=area, n_src=n_src)
+    fisher_spline(lambda_bin_edges, n_knots=5, area=area, n_src=n_src)
