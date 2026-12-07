@@ -146,7 +146,7 @@ if __name__ == "__main__":
     import sys
     area = int(sys.argv[1]) # 5000
     n_src = int(sys.argv[1]) # 10
-    fisher_spline(lambda_bin_edges, n_knots=2, area=5000, n_src=10)
+    fisher_spline(lambda_bin_edges, n_knots=2, area=area, n_src=n_src)
     fisher_spline(lambda_bin_edges, n_knots=3, area=area, n_src=n_src)
     fisher_spline(lambda_bin_edges, n_knots=4, area=area, n_src=n_src)
     fisher_spline(lambda_bin_edges, n_knots=5, area=area, n_src=n_src)
